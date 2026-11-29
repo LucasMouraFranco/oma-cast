@@ -26,6 +26,9 @@ Item {
   property string injector: ""
   readonly property bool needsAccess: expander.enabled && expander.state === "no-access"
   property bool granting: false
+  // Set only by the launcher's explicit Enable action. The first keyboard
+  // access verdict consumes it, even if the authorization dialog is dismissed.
+  property bool promptOnStartup: false
 
   // Each holder (the snippet editor, the open launcher) pauses expansion, so
   // typing a keyword into omacast never expands it there.
@@ -56,12 +59,14 @@ Item {
   }
 
   function grantAccess() {
-    if (expander.granting) return
+    if (!expander.needsAccess || expander.granting) return false
     expander.granting = true
     grant.running = true
+    return true
   }
 
   function handleLine(line) {
+    if (!expander.enabled) return
     var msg
     try { msg = JSON.parse(line) } catch (e) { return }
     if (!msg) return
@@ -71,6 +76,10 @@ Item {
       expander.keyboards = Number(msg.keyboards || 0)
       expander.injector = String(msg.injector || "")
       expander.restarts = 0
+      if (expander.promptOnStartup && (expander.state === "running" || expander.needsAccess)) {
+        expander.promptOnStartup = false
+        if (expander.needsAccess) expander.grantAccess()
+      }
       if (before !== expander.state) expander.message("info", "expander " + expander.state, { keyboards: expander.keyboards, injector: expander.injector })
     } else if (msg.event === "expand" && typeof msg.keyword === "string") {
       expander.expandRequested(msg.keyword)
@@ -83,7 +92,11 @@ Item {
   onEnabledChanged: {
     restartTimer.stop()
     if (expander.enabled) { expander.state = "starting"; proc.running = true }
-    else { proc.running = false; expander.state = "stopped" }
+    else {
+      expander.promptOnStartup = false
+      proc.running = false
+      expander.state = "stopped"
+    }
   }
 
   Process {

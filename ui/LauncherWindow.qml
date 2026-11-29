@@ -923,6 +923,10 @@ PanelWindow {
     function onCalculatorRevisionChanged() { if (window.shown && !window.actionPanelOpen && window.query) window.rebuild(false) }
     // A copy, pin or delete: refresh an open Clipboard History.
     function onNotification(method) {
+      if (method === "snippets.expansionAccessChanged") {
+        if (window.actionPanelOpen && window.view.kind === "snippets") window.actions = window.actionsForSelected()
+        return
+      }
       if (method !== "clipboard.stateChanged" && method !== "themes.changed" && method !== "snippets.stateChanged") return
       window.clipboardRevision++
       if (window.shown && window.splitView && !window.actionPanelOpen && !window.alert) window.rebuild(false)
