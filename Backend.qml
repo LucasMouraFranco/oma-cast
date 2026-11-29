@@ -484,9 +484,11 @@ Item {
   }
 
   // Kept in snippets.json, not the general settings: it belongs to Snippets. [D]
-  function setSnippetExpansion(on) {
+  function setSnippetExpansion(on, promptForAccess) {
     if (!snippetStore.loaded) throw new Error("Snippets are not loaded")
-    snippetStore.update(function(doc) { doc.expansion = !!on })
+    var enabling = on && !backend.snippetExpansion
+    if (snippetStore.update(function(doc) { doc.expansion = !!on }) && enabling && promptForAccess)
+      expander.promptOnStartup = true
     backend.emit("snippets.stateChanged", null)
   }
 
@@ -518,15 +520,14 @@ Item {
       case "create":
         return { push: { kind: "snippet-form", title: "Create Snippet", snippetId: "" } }
       case "enable-expansion":
-        backend.setSnippetExpansion(true)
-        if (expander.needsAccess) expander.grantAccess()
-        return { toast: { style: "success", title: expander.needsAccess ? "Asking for keyboard access…" : "Keyword expansion on" } }
+        backend.setSnippetExpansion(true, true)
+        if (!backend.snippetExpansion) throw new Error("Could not enable keyword expansion")
+        return { toast: { style: "success", title: "Keyword expansion enabled" } }
       case "disable-expansion":
         backend.setSnippetExpansion(false)
         return { toast: { style: "success", title: "Keyword expansion off" } }
       case "grant-access":
-        expander.grantAccess()
-        return { toast: { style: "success", title: "Asking for keyboard access…" } }
+        return expander.grantAccess() ? { toast: { style: "success", title: "Asking for keyboard access…" } } : {}
     }
     var s = backend.snippetEntry(id)
     switch (action) {
@@ -1228,6 +1229,7 @@ Item {
     id: expander
     enabled: backend.snippetExpansion && snippetStore.loaded
     table: function() { return backend.expansionTable() }
+    onNeedsAccessChanged: backend.emit("snippets.expansionAccessChanged", null)
     onExpandRequested: function(keyword) { backend.expandDynamic(keyword) }
     onMessage: function(level, text, metadata) { backend.log(level, "snippets", text, metadata) }
   }
