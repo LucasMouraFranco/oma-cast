@@ -95,7 +95,7 @@ test("clipboard paste also works in submenu queries and alias editing", () => {
   h.window.view.kind = "alias"
   h.window.query = ""
   h.press("Insert", h.Qt.ShiftModifier)
-  assert.equal(h.window.query, "sometextwithspaces")
+  assert.equal(h.window.query, "some text with spaces")
 })
 
 test("action-panel paste edits its filter without changing the query", () => {

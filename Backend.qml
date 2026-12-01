@@ -841,15 +841,14 @@ Item {
         var id = String(data && data.commandId || "")
         if (!backend.candidatesById[id]) throw new Error("Unknown command " + id)
         if (data.alias !== undefined && data.alias !== null) {
-          var alias = String(data.alias).trim().toLowerCase()
-          if (/\s/.test(alias)) throw new Error("An alias cannot contain spaces")
+          var alias = String(data.alias).trim().toLowerCase().replace(/\s+/g, " ")
           var commands = settingsStore.doc.commands
           for (var other in commands) {
             if (other !== id && commands[other].alias === alias && alias) throw new Error("Alias “" + alias + "” is already used by " + ((backend.candidatesById[other] || {}).title || other))
           }
         }
         backend.updateCommand(id, function(s) {
-          if (data.alias !== undefined) { if (data.alias) s.alias = String(data.alias).trim().toLowerCase(); else delete s.alias }
+          if (data.alias !== undefined) { if (alias) s.alias = alias; else delete s.alias }
           if (data.enabled !== undefined) { if (data.enabled === false) s.enabled = false; else delete s.enabled }
           return s
         })

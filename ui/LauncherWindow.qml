@@ -765,7 +765,7 @@ PanelWindow {
     text = String(text).replace(/[\r\n\u2028\u2029]+/g, " ")
     if (!text) return
     if (window.querySelected && !window.actionPanelOpen && window.argFocus < 0) {
-      if (window.view.kind === "alias") text = text.replace(/\s/g, "")
+      if (window.view.kind === "alias") text = text.replace(/\s+/g, " ")
       window.setQuery(text)
       return
     }
@@ -778,7 +778,7 @@ PanelWindow {
       window.argValues = values
     } else {
       if (window.view.kind === "hotkey") return
-      if (window.view.kind === "alias") text = text.replace(/\s/g, "")
+      if (window.view.kind === "alias") text = text.replace(/\s+/g, " ")
       window.setQuery(window.query + text)
     }
   }
@@ -874,7 +874,7 @@ PanelWindow {
     }
     if ((plainCtrl || window.superOnly(event)) && key === Qt.Key_A) return true
     if ((key === Qt.Key_Backspace || key === Qt.Key_Delete) && !alt) { window.setQuery(""); return true }
-    if (window.isTyping(event) && !(window.view.kind === "alias" && key === Qt.Key_Space)) { window.setQuery(event.text); return true }
+    if (window.isTyping(event)) { window.setQuery(event.text); return true }
     window.querySelected = false
     return false
   }
@@ -936,7 +936,6 @@ PanelWindow {
 
     if (window.view.kind === "alias") {
       if (enter) { window.saveAlias(); return true }
-      if (key === Qt.Key_Space) return true
     } else {
       if (ctrl && shift && key === Qt.Key_K) { window.toggleAbout(); return true }
       if (window.isActionPanelKey(ctrl, alt, shift, key)) { window.toggleActionPanel(); return true }

@@ -65,6 +65,9 @@ test("aliases: exact beats everything, prefix beats a better title", () => {
   assert.equal(R.aliasMatch("ff", "ff"), "exact")
   assert.equal(R.aliasMatch("ffx", "ff"), "prefix")
   assert.equal(R.aliasMatch("f", "ff"), "unmatched")
+  assert.equal(R.aliasMatch("vs code", "vs code"), "exact", "aliases may hold spaces")
+  assert.equal(R.aliasMatch("vs code", "VS   Code"), "exact", "whitespace runs compare as one space")
+  assert.equal(R.aliasMatch("vs code", "vs c"), "prefix")
   const items = [
     app("Firefox", { alias: "ff" }),
     { id: "c", type: "command", title: "ff", frecency: 500 },

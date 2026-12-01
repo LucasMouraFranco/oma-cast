@@ -138,6 +138,12 @@ test("hotkeys: own beats outside, and the actions follow", () => {
   ])
 })
 
+test("an alias with a space puts its command on top", () => {
+  const c = ctx({ commands: { "app:chromium": { alias: "vs code" } } })
+  assert.equal(titles(results("vs code", c)[0])[0], "Chromium")
+  assert.equal(titles(results("vs co", c)[0])[0], "Chromium")
+})
+
 test("actions: primary first, favourites and alias offered", () => {
   const app = RS.decorate(RS.appCandidate(apps[0]), ctx(), deps)
   const ids = RS.actionsFor(app).map((a) => a.id)

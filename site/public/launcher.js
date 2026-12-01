@@ -299,14 +299,13 @@
     if (!this.byId[id]) throw new Error("Unknown command " + id)
     var commands = this.stores.settings.doc.commands, self = this
     if (data.alias !== undefined && data.alias !== null) {
-      var alias = String(data.alias).trim().toLowerCase()
-      if (/\s/.test(alias)) throw new Error("An alias cannot contain spaces")
+      var alias = String(data.alias).trim().toLowerCase().replace(/\s+/g, " ")
       for (var other in commands) {
         if (other !== id && commands[other].alias === alias && alias) throw new Error("Alias “" + alias + "” is already used by " + ((self.byId[other] || {}).title || other))
       }
     }
     this.updateCommand(id, function (s) {
-      if (data.alias !== undefined) { if (data.alias) s.alias = String(data.alias).trim().toLowerCase(); else delete s.alias }
+      if (data.alias !== undefined) { if (alias) s.alias = alias; else delete s.alias }
       if (data.enabled !== undefined) { if (data.enabled === false) s.enabled = false; else delete s.enabled }
       return s
     })
@@ -1226,7 +1225,7 @@
   }
 
   Launcher.prototype.setQuery = function (next) {
-    if (this.view.kind === "alias") next = next.replace(/\s/g, "")
+    if (this.view.kind === "alias") next = next.replace(/\s+/g, " ")
     this.setInput(next)
     if (this.query === next) return
     this.query = next
@@ -1288,7 +1287,6 @@
 
     if (this.view.kind === "alias") {
       if (enter) { this.saveAlias(); return true }
-      if (key === " ") return true
     } else {
       if (ctrl && shift && k === "k") { this.toggleAbout(); return true }
       if (ctrl && !shift && k === "k") { this.toggleActionPanel(); return true }
