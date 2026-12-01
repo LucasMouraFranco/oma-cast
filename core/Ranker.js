@@ -160,8 +160,9 @@ function passesThreshold(match, queryLength, sensitivity) {
 }
 
 function aliasMatch(alias, query) {
-  var a = String(alias || "").toLowerCase()
-  var q = String(query || "").toLowerCase()
+  // [D] Aliases may hold spaces ("vs code"); runs of whitespace compare as one.
+  var a = String(alias || "").toLowerCase().replace(/\s+/g, " ")
+  var q = String(query || "").toLowerCase().replace(/\s+/g, " ")
   if (!a || !q) return "unmatched"
   if (a === q) return "exact"
   if (a.length > q.length && a.indexOf(q) === 0) return "prefix"
