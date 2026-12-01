@@ -272,6 +272,7 @@ PanelWindow {
       if (target !== window.pinnedScreen) window.pinnedScreen = target
       window.mapped = true
       glassToggle.reload()
+      if (!window.superwhisperInstalled && !superwhisperCheck.running) superwhisperCheck.running = true
       return
     }
     window.searchSerial++
@@ -285,15 +286,26 @@ PanelWindow {
 
   // Where the card is while open, for Superwhisper: its recording glow (or
   // pill) then draws on the launcher, as on any focused window, instead of on
-  // the window under it. Idle without Superwhisper or PyGObject.
+  // the window under it. Idle without PyGObject.
   readonly property string overlayFrame: window.shown && window.screen
     ? ["1", window.screen.name, Math.round(card.x), Math.round(card.y), Math.round(card.width), Math.round(card.height)].join(" ")
     : "0"
-  onOverlayFrameChanged: superwhisperFrame.write(window.overlayFrame + "\n")
+  onOverlayFrameChanged: if (superwhisperFrame.running) superwhisperFrame.write(window.overlayFrame + "\n")
+  // The helper runs only once the `superwhisper` command exists, the same
+  // check Omarchy's dictation bindings make (omarchy-cmd-missing). Checked at
+  // startup and, until found, on each open, so a later install is picked up
+  // without a shell restart. [D]
+  property bool superwhisperInstalled: false
+  Process {
+    id: superwhisperCheck
+    command: ["sh", "-c", "command -v superwhisper >/dev/null 2>&1"]
+    running: true
+    onExited: function(exitCode) { if (exitCode === 0) window.superwhisperInstalled = true }
+  }
   Process {
     id: superwhisperFrame
     command: ["python3", decodeURIComponent(Qt.resolvedUrl("../services/superwhisper-frame.py").toString().replace(/^file:\/\//, ""))]
-    running: true
+    running: window.superwhisperInstalled
     stdinEnabled: true
     onStarted: superwhisperFrame.write(window.overlayFrame + "\n")
   }
