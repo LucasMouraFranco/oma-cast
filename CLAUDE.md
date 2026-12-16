@@ -111,7 +111,7 @@ Check each of these on the machine instead of assuming it; Omarchy changes often
 - **Notifications** go to the Omarchy shell's notification service (`org.freedesktop.Notifications`). The bar has a tray widget (SNI).
 - **Snippet expansion** reads keyboards, so it's opt-in (`snippets.setExpansion`, off by default) and needs read access to `/dev/input`: `omacast setup snippets` installs a uaccess udev rule through pkexec. `omacast doctor` reports its state and warns when espanso or Shorthand is expanding too.
 - **Testing keyword expansion.** Never type into the live session to test it. `tests/e2e_nested.py` starts a throwaway nested Hyprland with a fake keyboard (a FIFO) and checks what a terminal there receives.
-- **Testing on the live desktop.** Don't synthesize keystrokes (`wtype`) unless the launcher is already mapped and focused. Keys sent within about 25 ms of `show` go to the window underneath, which is usually the terminal running Claude.
+- **Testing on the live desktop.** The user is usually working on this desktop: follow "Testing without interrupting the user" in `AGENTS.md`, and ask before anything that shows the launcher or reloads the plugin. Don't synthesize keystrokes (`wtype`) unless the launcher is already mapped and focused. Keys sent within about 25 ms of `show` go to the window underneath, which is usually the terminal running Claude.
 
 ## Status
 
